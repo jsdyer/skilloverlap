@@ -16,7 +16,7 @@ const link=(url,label)=>{const el=create("a",label);el.href=url;return el};
 const source=role=>"https://www.onetonline.org/link/details/"+role.code;
 const status={
   missing:"Live O*NET access is not configured yet.",
-  rejected:"O*NET declined the service credential.",
+  rejected:"O*NET Web Services declined the service credential.",
   quota:"The O*NET request limit has been reached.",
   limited:"Too many requests. Try again later.",
   upstream:"The O*NET service is unavailable.",
@@ -80,7 +80,7 @@ function setup(data){
       delta.setAttribute("aria-label","B minus A in points "+s.gap);
       summary.append(both,delta);
       const note=create("p",s.text+" ");
-      note.append(link("https://www.onetonline.org/find/descriptor/result/"+s.id,"O*NET "+s.id));
+      note.append(link("https://www.onetonline.org/find/descriptor/result/"+s.id,"O*NET descriptor "+s.id));
       entry.append(summary,note);$("matrix").append(entry);
     }
   }
@@ -112,7 +112,7 @@ function setup(data){
   async function online(i){
     request?.abort();const controller=new AbortController();request=controller;
     const r=profile(i),label=r.name+" · ";
-    $("feedback").textContent=label+"Checking O*NET…";$("live").replaceChildren();
+    $("feedback").textContent=label+"Checking O*NET Web Services…";$("live").replaceChildren();
     const timer=setTimeout(()=>controller.abort(),15000);
     try{
       const response=await fetch(settings.endpoint+"?code="+encodeURIComponent(r.code),{signal:controller.signal,credentials:"omit",referrerPolicy:"no-referrer"});
