@@ -1,16 +1,26 @@
 {
-  "id": "coolcode-tool-template",
-  "title": "CoolCode Tool Starter",
-  "description": "A browser-only example that trims lines and removes exact duplicates.",
-  "category": "security",
-  "tags": ["text", "lines", "duplicates"],
-  "icon": "scan-search",
-  "url": "/coolcode-tool-template/",
-  "source": "https://github.com/jsdyer/coolcode-tool-template",
+  "id": "skilloverlap",
+  "title": "Skill Overlap",
+  "description": "Compare the skills and everyday tasks of two jobs. Explore U.S. O*NET occupations and see which skills matter most in both.",
+  "category": "money",
+  "tags": [
+    "career",
+    "occupation",
+    "job skills",
+    "O*NET",
+    "skills comparison",
+    "SOC",
+    "career change",
+    "work",
+    "transferable skills"
+  ],
+  "icon": "workflow",
+  "url": "/skilloverlap/",
+  "source": "https://github.com/jsdyer/skilloverlap",
   "hosting": "project",
   "access": "browser",
   "data_info": {
-    "mode": "local",
-    "detail": "The browser reads the text you paste and compares its lines."
+    "mode": "mixed",
+    "detail": "O*NET 31.1 importance ratings and sample tasks cover 910 U.S. occupations. Compare the saved edition locally or request a separate Web Services check."
   }
 }

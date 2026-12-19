@@ -1,40 +1,79 @@
 <!doctype html>
-<html lang="en-CA" data-theme="forest">
+<html lang="en-CA" data-theme="overlap">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="description" content="{{DESCRIPTION}}">
-  <title>{{TITLE}} · CoolCode</title>
-  <link rel="stylesheet" href="./style.css">
-  <script type="module" src="./app.mjs"></script>
-  {{VISIT_COUNTER}}
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="{{DESCRIPTION}}">
+<title>Compare occupational skills and tasks with O*NET · CoolCode</title>
+<link rel="stylesheet" href="./style.css">
+<link rel="icon" href="./icon.svg">
+<script type="module" src="./app.mjs"></script>
+{{VISIT_COUNTER}}
 </head>
 <body data-tool-id="{{TOOL_ID}}">
-  <a class="skip" href="#main">Skip to content</a>
-  <header><a href="https://coolcode.ca/">← CoolCode.ca</a><a href="{{SOURCE_URL}}">Source &amp; instructions ↗</a></header>
-  <main id="main">
-    <h1>{{TITLE}}</h1>
-    <p class="intro">{{DESCRIPTION}}</p>
-    {{COMMITMENTS}}
-    <section aria-labelledby="example-title">
-      <h2 id="example-title">Remove duplicate lines</h2>
-      <p>Edit the city names or paste your own list, one item per line. The first copy of each line keeps its place.</p>
-      <p id="status" role="status" aria-live="polite">3 unique lines. 1 duplicate removed.</p>
-      <div class="panels">
-        <div><label for="input">Original lines</label><textarea id="input" rows="5" maxlength="100000" spellcheck="false" placeholder="Paste one item per line">Halifax
-Langley
-Halifax
-Vancouver</textarea></div>
-        <div><label for="output">Cleaned lines</label><textarea id="output" rows="5" readonly spellcheck="false">Halifax
-Langley
-Vancouver</textarea></div>
-      </div>
-      <div class="actions"><button id="sample" type="button">Restore example</button><button id="clear" type="button">Clear</button><button id="copy" type="button" hidden>Copy result</button></div>
-      <noscript><p>This tool needs JavaScript to process your text. The source is available above.</p></noscript>
-    </section>
-    <!-- common-use-links -->
-    <aside aria-label="Privacy"><strong>Stays on your device.</strong> The browser processes your text in this tab. Reloading clears it.</aside>
-  </main>
-  <footer>Part of <a href="https://coolcode.ca/">the CoolCode collection</a>. {{ISSUE_LINK}}</footer>
+<a class="skip" href="#main">Skip to comparison</a>
+<header><a href="https://coolcode.ca/">← CoolCode.ca</a><a href="{{SOURCE_URL}}">Source &amp; method</a></header>
+<main id="main">
+<div class="mast">
+<div><h1>{{TITLE}}</h1><p>{{DESCRIPTION}}</p>{{COMMITMENTS}}</div>
+<div class="mark" aria-hidden="true"><i></i><i></i></div>
+</div>
+<noscript>Enable JavaScript to compare the saved occupations.</noscript>
+<p id="loading" role="status">Opening the saved O*NET profiles…</p>
+<div id="workspace" hidden>
+<section class="chooser" aria-label="Occupation selection">
+<div class="examples"><strong>Try a pair</strong><div id="pairs"></div></div>
+<div class="selectors">
+<div class="role a">
+<label for="left">A · Starting job</label>
+<select id="left"></select>
+<div class="rolemeta"><a id="sourceA"></a><button id="findA" type="button">Find job A</button></div>
+</div>
+<button id="swap" type="button">Swap</button>
+<div class="role b">
+<label for="right">B · Next job</label>
+<select id="right"></select>
+<div class="rolemeta"><a id="sourceB"></a><button id="findB" type="button">Find job B</button></div>
+</div></div>
+</section>
+<div class="analysis">
+<section class="board">
+<div class="boardtitle"><div><h2>Skill importance</h2><p id="edition"></p></div>
+<div><label for="mode">Order &amp; filter</label>
+<select id="mode"><option value="gap">Largest gaps</option><option value="shared">Shared skills</option><option value="gain">Higher in B</option><option value="all">Highest in either</option></select></div></div>
+<div class="scale"><span>Open a skill for its definition.</span><span>0–100 · Gap B − A</span></div>
+<div id="matrix"></div>
+</section>
+<aside>
+<section class="shared">
+<span class="tag">Shared priorities</span><h2 id="score" aria-live="polite"></h2>
+<p id="readout"></p>
+<label for="threshold">Minimum score in both jobs</label>
+<input type="range" min="0" max="100" step="1" id="threshold">
+<div class="ends"><span>0</span><span>100</span></div>
+<button id="common">See shared skills</button>
+</section>
+<section class="related"><h2>Jobs close to A</h2><p>Choose one to replace B. The number shows the average absolute gap in points across all skills.</p><div id="suggestions"></div></section>
+<p class="links"><a id="permalink">Link to this comparison</a> · <button id="print">Print</button></p>
+</aside></div>
+<section class="panel"><h2>What the work looks like</h2><p>Up to two core tasks from each profile in source order. The dates below are the source ratings dates.</p><div id="tasks"></div></section>
+<section class="panel">
+<h2>Check the current profile</h2>
+<p>The comparison above always uses the saved edition. Each optional check sends one occupation code to the CoolCode service and O*NET. Search words stay on this device.</p>
+<button id="onlineA">Check A</button> <button id="onlineB">Check B</button>
+<p id="feedback" role="status"></p><div id="live"></div>
+<small>Live information from <a href="https://services.onetcenter.org/">O*NET Web Services</a>, U.S. Department of Labor, Employment and Training Administration. <a href="https://services.onetcenter.org/help/license_data">Service data licence</a>.</small>
+</section>
+</div>
+<details class="method" open><summary>Reading these numbers</summary>
+<p>Each analyst rating describes the importance of a skill to a U.S. occupation. A rating of 1 maps to 0, 3 to 50 and 5 to 100. Subtract 1, multiply by 25 and round to the nearest whole point. Zero marks the bottom of the scale. Small differences can reflect rounding or different survey dates.</p>
+<p>“Shared” counts skills at or above the cutoff in both jobs. B minus A shows a change in emphasis. These descriptive comparisons cannot measure your proficiency, eligibility or likelihood of getting hired. Canadian occupational classifications differ. <a href="https://coolcode.ca/wagewindow/">Explore Canadian wages</a>.</p>
+<p>Check the <a href="https://www.onetonline.org/help/online/scales">rating scales</a>, <a href="./skills.json">saved matrix</a> and <a href="https://www.onetcenter.org/dictionary/31.1/csv/">source tables</a>. Skill IDs link to the O*NET descriptor reports. The rated profiles cover a subset of the O*NET taxonomy.</p>
+<p>Adapted by Jeffrey Dyer from the <a href="https://www.onetcenter.org/database.html">O*NET 31.1 Database</a>, U.S. Department of Labor, Employment and Training Administration (USDOL/ETA), under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. CoolCode selected tasks, converted ratings and calculated comparisons independently. USDOL/ETA has not reviewed or endorsed this work. O*NET® is a trademark of USDOL/ETA.</p>
+</details>
+<!-- common-use-links -->
+</main>
+<dialog id="picker"><form method="dialog"><button>Close</button></form><h2 id="findtitle"></h2><label for="search">Search by job title or O*NET-SOC code</label><input id="search" type="search" placeholder="e.g. computer, sales, 15-1254" autocomplete="off"><p id="matches" role="status"></p><div id="choices"></div></dialog>
+<footer>By Jeffrey Dyer · {{ISSUE_LINK}}</footer>
 </body>
 </html>
