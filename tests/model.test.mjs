@@ -38,3 +38,23 @@ test("invalid replies and stale HTML cannot replace the matrix",()=>{
  assert.equal(validation({fetchedAt,results:[]}),false);
  assert.equal(validation({fetchedAt,results:[{name:"Skill",importance:0}]}),true);
 });
+test("cutoff groups are exhaustive, disjoint and reversible",()=>{
+  for(const threshold of [0,1,28,50,75,99,100]){
+    const {groups}=compare(a,b,skills,threshold,"all");
+    const reversed=compare(b,a,skills,threshold,"onlyA");
+    assert.equal(Object.values(groups).flat().length,skills.length);
+    assert.equal(new Set(Object.values(groups).flat().map(s=>s.id)).size,skills.length);
+    assert.deepEqual(groups.onlyB.map(s=>s.id),reversed.groups.onlyA.map(s=>s.id));
+    assert(groups.onlyB.every(s=>s.a<threshold && s.b>=threshold));
+    assert(groups.onlyA.every(s=>s.a>=threshold && s.b<threshold));
+    assert(groups.below.every(s=>s.a<threshold && s.b<threshold));
+    assert(groups.shared.every(s=>s.a>=threshold && s.b>=threshold));
+  }
+  assert.equal(compare(a,b,skills,50,"onlyB").rows.length,8);
+  assert.equal(compare(a,b,skills,50,"below").rows.length,12);
+  assert.equal(compare(a,b,skills,50,"onlyA").rows.length,0);
+});
+test("compact occupational codes match the same jobs as punctuated codes",()=>{
+  assert.deepEqual(filter(roles,"15125400"),[a]);
+  assert.deepEqual(filter(roles,"151244"),filter(roles,"15-1244"));
+});

@@ -15,8 +15,31 @@
 <header><a href="https://coolcode.ca/">← CoolCode.ca</a><a href="{{SOURCE_URL}}">Source &amp; method</a></header>
 <main id="main">
 <div class="mast">
-<div><h1>{{TITLE}}</h1><p>{{DESCRIPTION}}</p>{{COMMITMENTS}}</div>
-<div class="mark" aria-hidden="true"><i></i><i></i></div>
+<div class="intro">
+<div class="imprint"><span aria-hidden="true"></span> O*NET® / Profiles
+<button type="button" id="choose-jobs" hidden>Choose jobs ↓</button>
+</div>
+<h1>{{TITLE}}</h1><p>{{DESCRIPTION}}</p>{{COMMITMENTS}}</div>
+<section class="card" id="punch" aria-label="Skill counts at the selected cutoff" hidden>
+<div class="caption"><strong id="card-total"></strong><span id="card-edition"></span></div>
+<div class="jobs"><b id="jobA"></b><b id="jobB"></b></div>
+<div class="holes" aria-hidden="true">
+<div class="axes"><b>A</b><b>B</b></div>
+<div id="columns"></div>
+</div>
+<p>One column per skill. Filled dots meet the cutoff. Choose a count to filter.</p>
+<div class="counts">
+<button type="button" data-group="onlyA">A only <b></b></button>
+<button type="button" data-group="shared">Both <b></b></button>
+<button type="button" data-group="onlyB">B only <b></b></button>
+<button type="button" data-group="below">Neither <b></b></button>
+</div>
+<div class="meter">
+<label for="threshold">Cutoff <output id="cut" for="threshold"></output></label>
+<div class="ends"><span>0</span><input type="range" min="0" max="100" step="1" id="threshold"><span>100</span></div>
+<button type="button" id="reset-cut">Reset</button>
+</div>
+</section>
 </div>
 <noscript>Enable JavaScript to compare the saved occupations.</noscript>
 <p id="loading" role="status">Opening the saved O*NET profiles…</p>
@@ -40,7 +63,15 @@
 <section class="board">
 <div class="boardtitle"><div><h2>Skill importance</h2><p id="edition"></p></div>
 <div><label for="mode">Order &amp; filter</label>
-<select id="mode"><option value="gap">Largest gaps</option><option value="shared">Shared skills</option><option value="gain">Higher in B</option><option value="all">Highest in either</option></select></div></div>
+<select id="mode"><option value="gap">Largest gaps</option><option value="shared">Shared skills</option><option value="gain">Higher in B</option><option value="all">Highest in either</option>
+<option value="onlyA">Only A meets cutoff</option>
+<option value="onlyB">Only B meets cutoff</option>
+<option value="below">Both below cutoff</option></select></div></div>
+<div class="recap">
+<div><b id="nameA"></b><b id="nameB"></b></div>
+<button id="edit-jobs" type="button">Change jobs</button>
+</div>
+<div class="results"><p id="shown" role="status"></p><button type="button" id="clear-filter">Show all skills</button></div>
 <div class="scale"><span>Open a skill for its definition.</span><span>0–100 · Gap B − A</span></div>
 <div id="matrix"></div>
 </section>
@@ -48,13 +79,12 @@
 <section class="shared">
 <span class="tag">Shared priorities</span><h2 id="score" aria-live="polite"></h2>
 <p id="readout"></p>
-<label for="threshold">Minimum score in both jobs</label>
-<input type="range" min="0" max="100" step="1" id="threshold">
-<div class="ends"><span>0</span><span>100</span></div>
+<button id="adjust" type="button">Adjust cutoff</button>
 <button id="common">See shared skills</button>
 </section>
-<section class="related"><h2>Jobs close to A</h2><p>Choose one to replace B. The number shows the average absolute gap in points across all skills.</p><div id="suggestions"></div></section>
 <p class="links"><a id="permalink">Link to this comparison</a> · <button id="print">Print</button></p>
+<section class="related"><h2>Jobs close to A</h2><p>Choose one to replace B. The number shows the average absolute gap in points across all skills.</p><div id="suggestions"></div></section>
+
 </aside></div>
 <section class="panel"><h2>What the work looks like</h2><p>Up to two core tasks from each profile in source order. The dates below are the source ratings dates.</p><div id="tasks"></div></section>
 <section class="panel">
@@ -73,7 +103,7 @@
 </details>
 <!-- common-use-links -->
 </main>
-<dialog id="picker"><form method="dialog"><button>Close</button></form><h2 id="findtitle"></h2><label for="search">Search by job title or O*NET-SOC code</label><input id="search" type="search" placeholder="e.g. computer, sales, 15-1254" autocomplete="off"><p id="matches" role="status"></p><div id="choices"></div></dialog>
+<dialog id="picker"><form method="dialog"><button>Close</button></form><h2 id="findtitle"></h2><label for="search">Search by job title or O*NET-SOC code</label><input id="search" type="search" placeholder="e.g. computer, 15-1254 or 151254" autocomplete="off"><p id="matches" role="status"></p><div id="choices"></div></dialog>
 <footer>By Jeffrey Dyer · {{ISSUE_LINK}}</footer>
 </body>
 </html>

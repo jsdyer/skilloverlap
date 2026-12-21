@@ -45,28 +45,81 @@ function setup(data){
   }
   function find(){
     const list=filter(roles,$("search").value);
-    $("matches").textContent=list.length+" occupations";
+    $("matches").textContent=!list.length?"No matches. Try a shorter title or a different code.":
+      list.length===1?"1 occupation · Press Enter to select it.":list.length+" occupations";
     $("choices").replaceChildren(...list.map(r=>action(r.name+" · "+r.code,()=>{
       choices[which].value=r.code;$("picker").close();draw();choices[which].focus();
     })));
   }
   $("search").oninput=find;
+  $("search").onkeydown=event=>{
+    if(event.key==="Enter"&&!event.isComposing&&$("choices").childElementCount===1){
+      event.preventDefault();
+      $("choices").firstElementChild.click();
+    }
+  };
+  $("choose-jobs").onclick=$("edit-jobs").onclick=()=>{
+    choices[0].focus({preventScroll:true});
+    choices[0].closest(".chooser").scrollIntoView({block:"start"});
+  };
   ["findA","findB"].forEach((id,i)=>$(id).onclick=()=>{
     which=i;$("findtitle").textContent="Choose job "+(i?"B":"A");
     $("search").value="";find();$("picker").showModal();$("search").focus();
   });
   $("swap").onclick=()=>{const a=profile(0).code;choices[0].value=profile(1).code;choices[1].value=a;draw()};
   $("print").onclick=()=>window.print();
-  min.oninput=$("mode").onchange=graph;
-  $("common").onclick=()=>{$("mode").value="shared";graph();$("mode").focus()};
+  const mode=$("mode");
+  const filters=$("punch").querySelectorAll("[data-group]");
+  $("card-total").textContent=skills.length+" skills";
+  $("card-edition").textContent="O*NET "+data.version+" · "+data.month;
+  function show(group){
+    mode.value=group;
+    graph();
+    mode.focus({preventScroll:true});
+    mode.closest(".board").scrollIntoView({block:"start"});
+  }
+  for(const button of filters)button.onclick=()=>show(button.dataset.group);
+  min.oninput=mode.onchange=graph;
+  $("reset-cut").onclick=()=>{min.value=settings.threshold;graph();min.focus()};
+  $("adjust").onclick=()=>{
+    min.focus({preventScroll:true});
+    $("punch").scrollIntoView({block:"center"});
+  };
+  $("clear-filter").onclick=()=>show("gap");
+  $("common").onclick=()=>show("shared");
   function graph(){
     const a=profile(0),b=profile(1),cut=Number(min.value),sort=$("mode").value;
-    const {common,rows}=compare(a,b,skills,cut,sort);
+    const {common,rows,groups}=compare(a,b,skills,cut,sort);
+    $("cut").textContent=cut;
+    $("columns").replaceChildren();
+    for(const button of filters){
+      const group=button.dataset.group;
+      const matches=groups[group];
+      button.querySelector("b").textContent=matches.length;
+      button.setAttribute("aria-pressed",group===sort);
+      for(const skill of matches){
+        const column=create("i",undefined,"col-"+group);
+        column.title=skill.name+" · A "+skill.a+" · B "+skill.b;
+        $("columns").append(column);
+      }
+    }
+    $("shown").textContent=rows.length+" of "+skills.length+" skills"+
+      (Object.hasOwn(groups,sort)?" · Cutoff "+cut:"");
+    $("clear-filter").hidden=rows.length===skills.length;
     $("permalink").href="#"+new URLSearchParams({a:a.code,b:b.code,cut,sort});
     $("score").textContent=common+" of "+skills.length;
     $("readout").textContent="skills score at least "+cut+" for both jobs."+(a===b?" You’ve selected the same job twice.":"");
     $("matrix").replaceChildren();
-    if(!rows.length)$("matrix").append(create("p",sort==="shared"?"Lower the minimum score to see shared skills.":"No skills scored higher in B. Try another view."));
+    if(!rows.length){
+      const empty={
+        shared:"Lower the cutoff to see shared skills.",
+        onlyA:"No skills meet the cutoff for A alone. Try another cutoff or compare the largest gaps.",
+        onlyB:"No skills meet the cutoff for B alone. Try another cutoff or compare the largest gaps.",
+        below:"Every skill meets the cutoff for at least one job. Raise the cutoff to narrow the selection.",
+        gain:"No skills scored higher in B. Try another view."
+      };
+      $("matrix").append(create("p",empty[sort]));
+    }
     for(const s of rows){
       const entry=create("details"), summary=create("summary");
       summary.append(create("strong",s.name));
@@ -90,6 +143,7 @@ function setup(data){
     $("tasks").replaceChildren();
     [a,b].forEach((r,i)=>{
       const letter=i?"B":"A",anchor=$("source"+letter);
+      $("job"+letter).textContent=$("name"+letter).textContent=letter+" · "+r.name;
       choices[i].title=r.name;
       choices[i].parentElement.dataset.title=r.name.length>26?r.name:"";
       anchor.href=source(r);anchor.textContent=r.code+" · "+r.date;
@@ -132,7 +186,7 @@ function setup(data){
     }finally{clearTimeout(timer)}
   }
   $("onlineA").onclick=()=>online(0);$("onlineB").onclick=()=>online(1);
-  draw();$("loading").hidden=true;$("workspace").hidden=false;
+  draw();$("choose-jobs").hidden=false;$("punch").hidden=false;$("loading").hidden=true;$("workspace").hidden=false;
 }
 fetch("./skills.json").then(r=>r.json()).then(setup).catch(()=>{
   $("loading").textContent="The saved profiles could not be opened. Reload the page or use the O*NET source below.";

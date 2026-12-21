@@ -41,6 +41,13 @@ def exercise(page,width,screenshots):
     assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
     assert page.locator('#mode').bounding_box()['y']<1250
     page.screenshot(path=str(screenshots/f"{width}.png"))
+    expect(page.locator("#columns i")).to_have_count(35)
+    page.locator('[data-group="onlyB"]').click()
+    expect(page.locator("#mode")).to_have_value("onlyB")
+    expect(page.locator("#matrix details")).to_have_count(8)
+    expect(page.locator("#permalink")).to_have_attribute("href", "#a=15-1254.00&b=15-1244.00&cut=50&sort=onlyB")
+    page.locator('#clear-filter').click()
+    expect(page.locator("#matrix details")).to_have_count(35)
     page.click('#common')
     expect(page.locator('#matrix details')).to_have_count(15)
     page.locator('#threshold').fill("100")
